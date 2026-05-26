@@ -1310,10 +1310,23 @@ void break_simulation (t_stat stopreason)
  * Reset routine
  * ------------------------------------------------------------------------ */
 
+static t_bool cpu_reset_done = FALSE;
+extern REG *find_reg_glob (CONST char *ptr, CONST char **optr, DEVICE **gdptr);
+
 t_stat cpu_reset (DEVICE *dptr)
 {
+    CONST char *optr;
+    DEVICE *tdptr;
+    REG *rptr;
+    
     sim_init();
-    wait_state = 0;                     /* cancel wait */
+    if (!cpu_reset_done) {
+        cpu_reset_done = TRUE;
+        rptr = find_reg_glob ("THROT_DELAY", &optr, &tdptr);
+        if (rptr != NULL)
+            *((uint32 *) rptr->loc) = 0;
+    }
+    wait_state = 0; /* cancel wait */
     wait_lamp  = TRUE;                  /* but keep the wait lamp lit on the GUI */
 
     if ((cpu_unit.flags & (UNIT_ATT|UNIT_TRACE_INSTR)) == (UNIT_ATT|UNIT_TRACE_INSTR)) {    /* record reset in CPU log */

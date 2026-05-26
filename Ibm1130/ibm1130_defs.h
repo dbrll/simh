@@ -134,6 +134,8 @@ void  WriteW (int32 a, int32 d);
 #define STOP_OTHER          13              /* other reason, probably error returned by sim_process_event() */
 #define STOP_PRINT_CHECK    14              /* stop due to printer check (used by CGI version) */
 
+#define TMR_CLK 0
+
 #define IORETURN(f,v)   ((f)? (v): SCPE_OK) /* cond error return */
 
 #define INT_REQ_5       0x01                /* bits for interrupt levels (ipl, iplpending, int_req, int_mask) */

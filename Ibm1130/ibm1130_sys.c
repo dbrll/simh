@@ -27,7 +27,7 @@
 #include "ibm1130_defs.h"
 
 extern DEVICE cpu_dev, console_dev, dsk_dev, cr_dev,  cp_dev, ptr_dev, ptp_dev, t2741_dev;
-extern DEVICE tti_dev, tto_dev,     prt_dev, log_dev, sca_dev;
+extern DEVICE tti_dev, tto_dev,     prt_dev, log_dev, sca_dev, clk_dev;
 extern DEVICE gdu_dev, console_dev, plot_dev;
 
 extern UNIT  cpu_unit;
@@ -65,6 +65,7 @@ DEVICE *sim_devices[] = {
     &console_dev,       /* console display (windows GUI) */
     &gdu_dev,           /* 2250 display */
     &t2741_dev,         /* nonstandard serial interface used by APL\1130 */
+    &clk_dev,           /* virtual calibration clock */
     &plot_dev,          /* plotter device, in ibm1130_plot.c */
     NULL
 };

@@ -166,6 +166,44 @@ static const char * handle_map_overstrike_definition(char **pc);
 #include "ibm1130_conout.h"                 /* conout_to_ascii table */
 #include "ibm1130_conin.h"                  /* ascii_to_conin  table */
 
+/* CLK data structures
+
+   clk_devtvirtual clock device descriptor
+   clk_unittvirtual clock unit descriptor
+*/
+
+int32 clk_tps = 60;
+#define CLK_DELAY (1000000/clk_tps)
+
+t_stat clk_svc (UNIT *uptr);
+t_stat clk_reset (DEVICE *dptr);
+
+UNIT clk_unit = { UDATA (&clk_svc, UNIT_IDLE, 0), 16667 };
+
+DEVICE clk_dev = {
+    "CLK", &clk_unit, NULL, NULL,
+    1, 0, 0, 0, 0, 0,
+    NULL, NULL, &clk_reset,
+    NULL, NULL, NULL,
+    NULL, 0, 0,
+    NULL, NULL, NULL, NULL, NULL, NULL
+    };
+
+t_stat clk_svc (UNIT *uptr)
+{
+sim_rtcn_calb (clk_tps, TMR_CLK); /* calibrate clock */
+sim_activate_after (uptr, 1000000/clk_tps); /* reactivate unit */
+return SCPE_OK;
+}
+
+t_stat clk_reset (DEVICE *dptr)
+{
+sim_register_clock_unit (&clk_unit); /* declare clock unit */
+sim_rtcn_init_unit (&clk_unit, clk_unit.wait, TMR_CLK); /* init clock calibrate */
+sim_activate_after (&clk_unit, 1000000/clk_tps); /* activate unit */
+    return SCPE_OK;
+}
+
 /* TTI data structures
 
    tti_dev  TTI device descriptor
